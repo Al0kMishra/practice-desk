@@ -15,7 +15,6 @@ Results on the final code:
 
 **Not done, because it needs the owner's accounts:**
 
-* the public GitHub repository and push;
 * the free public deployment;
 * the commit SHA in the submission form.
 
@@ -45,7 +44,7 @@ Requirement-by-requirement detail with evidence IDs: `docs/REQUIREMENTS_TRACEABI
 | Evaluation report (objective, input, expected, actual, pass/fail, evidence, limitations) | Complete, generated from real runs | `docs/EVALUATION.md` |
 | Implementation notes, limitations, future work, demo guide | Complete | `docs/IMPLEMENTATION_NOTES.md`, `docs/DEMO_GUIDE.md` |
 | Interview preparation | Complete | `docs/INTERVIEW_PREP.md` |
-| Public repository | **Owner action** | §5 |
+| Public repository | Complete | https://github.com/Al0kMishra/practice-desk |
 | Free public deployment | **Owner action**; the image runtime is verified | `docs/DEPLOYMENT.md` |
 
 ## 3. Test results (actual, not projected)
@@ -75,21 +74,12 @@ design.
 
 ## 5. Remaining actions for the owner
 
-1. **Create the public GitHub repository**, using the repository prompt offered at the end of this
-   session, and push:
-
-   ```bash
-   git remote add origin https://github.com/<you>/practice-desk.git
-   ```
-
-   ```bash
-   git push -u origin main
-   ```
-
+1. ~~Create the public GitHub repository and push.~~ **Done:**
+   https://github.com/Al0kMishra/practice-desk (public; `main` pushed and checked with `git ls-remote`).
 2. **Record the commit SHA** for the submission form (`git rev-parse HEAD`). Optionally tag it:
    `git tag submission && git push origin submission`.
 3. **Deploy to Hugging Face Spaces** (free) by following `docs/DEPLOYMENT.md` Option A:
-   * set `REPO_URL` in `deploy/huggingface/Dockerfile` to the new repository;
+   * `REPO_URL` in `deploy/huggingface/Dockerfile` already points at the repository;
    * add the Space secret `DEMO_PASSWORD`.
 
    Render (`render.yaml`) is documented as Option B.
@@ -132,6 +122,6 @@ Details and next steps: `docs/IMPLEMENTATION_NOTES.md`.
 - [x] Demo guide with screenshots
 - [x] Interview preparation
 - [x] Dockerfile with the runtime verified; HF Spaces and Render configs
-- [ ] Public GitHub repository pushed (owner)
+- [x] Public GitHub repository pushed: https://github.com/Al0kMishra/practice-desk
 - [ ] Live demo URL verified and recorded (owner)
 - [ ] Commit SHA and demo password in the private submission form (owner)

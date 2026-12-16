@@ -7,7 +7,7 @@ worker process started by `scripts/start.sh`. It needs no paid services, GPU or 
 
 | Item | Status |
 |---|---|
-| Public GitHub repository | Created by the repository owner (see `docs/READINESS_REPORT.md`) |
+| Public GitHub repository | https://github.com/Al0kMishra/practice-desk (public, `main` pushed and verified with `git ls-remote`) |
 | Live demo URL | **Not deployed yet.** It needs the owner's hosting account (steps below). Add the URL here and to the submission form once it is verified. |
 | Docker image | **Runtime verified in a container** (2026-12-16): the runtime stage of `Dockerfile` was built on the official Ubuntu 24.04 base (Ubuntu Base 24.04.5 rootfs, checksum-verified) and run. Health was OK with both OCR engines, it ran as uid 1000, and the worker was a separate process. `scripts/run_eval.py` passed **18/18** against the container, and data and seed survived `docker restart`. Not verified in the build environment: the node stage (Docker Hub rate-limited the sandbox; the same `npm ci && npm run build` was run directly instead) and pulling the base images from Docker Hub. |
 
@@ -20,8 +20,9 @@ You need a Hugging Face account and the public GitHub repository URL.
 2. In the Space's **Files** tab, add two files:
    * `README.md`: the contents of `deploy/huggingface/README.md` (the YAML header sets `sdk: docker`
      and `app_port: 7860`).
-   * `Dockerfile`: the contents of `deploy/huggingface/Dockerfile`, with
-     `ARG REPO_URL=https://github.com/<you>/<repo>.git` set to your repository (and `REF` to a tag or branch).
+   * `Dockerfile`: the contents of `deploy/huggingface/Dockerfile`. Its `ARG REPO_URL` already points at
+     `https://github.com/Al0kMishra/practice-desk.git`; change it only for a fork, and set `REF` to a tag
+     or branch if you want to pin one.
 3. In **Settings → Variables and secrets**, add the secret **`DEMO_PASSWORD`** with a strong value. This
    is the password reviewers use for the seeded demo accounts. Put it only in the private submission
    form, never in the repository.

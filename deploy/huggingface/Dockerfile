@@ -1,7 +1,7 @@
 # Hugging Face Space Dockerfile: builds Practice Desk from the public GitHub repository, so the Space
 # itself only needs this file and README.md (no binary files in the Space repo).
 # Set REPO_URL (and optionally REF) below, or as Space "Variables" (they are passed as build args).
-ARG REPO_URL=https://github.com/OWNER/REPO.git
+ARG REPO_URL=https://github.com/Al0kMishra/practice-desk.git
 ARG REF=main
 
 FROM node:20-alpine AS src
