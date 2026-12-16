@@ -162,3 +162,8 @@ Handwriting reading is best-effort (always flagged, never guessed); answers are 
 (an LLM can reword them, off by default); single-node SQLite storage in the prototype; free hosting has
 an ephemeral disk, so the demo re-seeds on restart. Full list and future work:
 [`docs/IMPLEMENTATION_NOTES.md`](docs/IMPLEMENTATION_NOTES.md#limitations).
+
+## License
+
+[MIT](LICENSE) © 2026 Alok Mishra. The sample documents in `fixtures/` were supplied with the assignment
+brief, and third-party libraries keep their own licenses.
