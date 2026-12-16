@@ -226,8 +226,8 @@ The Ops page in the UI shows the firm's own backlog and the anonymous global bac
 
 **What survives a restart:** everything committed — users, firms, documents, blobs, jobs (with attempt
 counts), extraction checkpoints, published index, cache. In-flight jobs are recovered by lease expiry.
-On free hosting with an ephemeral disk the whole data dir is lost on redeploy and the demo re-seeds itself
-(documented in `docs/DEPLOYMENT.md`).
+The free deployment (Oracle Cloud Always Free VM, `deploy/oracle/`) keeps the data dir on a named Docker
+volume, so it also survives container restarts and redeploys (`docs/DEPLOYMENT.md`).
 
 ## 11. Storage, indexing and cost trade-offs
 

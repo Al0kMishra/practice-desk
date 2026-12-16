@@ -131,8 +131,9 @@ by default, so all results in `docs/EVALUATION.md` are from the extractive path.
 
 **What survives a restart:** everything committed to SQLite and the blob store, including documents,
 jobs with attempt counts, checkpoints, the published index and the cache. In-flight jobs are recovered
-when their lease expires (300 s) and the attempt is counted. On free hosting with an ephemeral disk,
-everything is lost on redeploy and the demo re-seeds itself.
+when their lease expires (300 s) and the attempt is counted. The free deployment (Oracle Cloud VM,
+`deploy/oracle/`) keeps `/data` on a named Docker volume, so all of this also survives container restarts
+and redeploys. A host with an ephemeral disk would lose it; the seed then rebuilds the demo data.
 
 ## Limitations
 
@@ -147,8 +148,8 @@ everything is lost on redeploy and the demo re-seeds itself.
    kind of contradiction such as amounts or parties.
 5. **Single-node storage.** SQLite and the local disk mean one writer and no horizontal scale. The
    production path (Postgres with RLS, object storage, a search cluster) is in the HLD.
-6. **Free hosting** has an ephemeral disk and shared CPU, so the demo re-seeds on restart and OCR is
-   slower than locally.
+6. **Free hosting** is a single small VM: OCR on the free Arm cores is slower than on a laptop, there is
+   no redundancy, and an idle Always Free VM can be reclaimed by Oracle (see `docs/DEPLOYMENT.md` §3).
 7. **No email delivery** for invites. The owner copies the single-use link, shown once.
 8. **Table detection needs a header row.** Headerless grids are kept as text lines (still searchable and
    anchored) rather than forced into a table.

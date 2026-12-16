@@ -6,5 +6,7 @@ data
 eval/out
 .git
 .env
+**/.env
+deploy
 *.sqlite3*
 backend/tests

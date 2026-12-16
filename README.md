@@ -6,7 +6,7 @@ extractions** that never guess, and ask plain-language questions answered **only
 
 | | |
 |---|---|
-| Live demo | see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — the URL and demo credentials go in the private submission form |
+| Live demo | free deployment on Oracle Cloud Always Free: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). The URL and demo credentials go in the private submission form |
 | Evaluation | [`docs/EVALUATION.md`](docs/EVALUATION.md) — 18 live checks + 28 automated tests, generated from real runs |
 | Design | [`HLD/HLD.md`](HLD/HLD.md) · [`LLD/LLD.md`](LLD/LLD.md) (diagrams in `HLD/diagrams`, `LLD/diagrams`) |
 | Notes | [`docs/IMPLEMENTATION_NOTES.md`](docs/IMPLEMENTATION_NOTES.md) · [`docs/DEMO_GUIDE.md`](docs/DEMO_GUIDE.md) · [`docs/READINESS_REPORT.md`](docs/READINESS_REPORT.md) · [`docs/INTERVIEW_PREP.md`](docs/INTERVIEW_PREP.md) · [`docs/REQUIREMENTS_TRACEABILITY.md`](docs/REQUIREMENTS_TRACEABILITY.md) |
@@ -127,7 +127,7 @@ scripts/            start.sh (worker + server), run_eval.py, extract_file.py, pd
 fixtures/           the supplied fictional demo fixtures (used by the seed and tests)
 HLD/  LLD/          design documents and rendered diagrams
 docs/               evaluation, implementation notes, demo guide, deployment, readiness, interview prep
-deploy/             Hugging Face Space files; render.yaml at the root
+deploy/oracle/      free deployment: docker-compose (app + Caddy HTTPS), VM setup script, .env template
 ```
 
 ## Tools, libraries and APIs used (disclosure)
@@ -159,8 +159,8 @@ limiting; audit log of denials. Details: `HLD/HLD.md` §12 and `LLD/LLD.md` §4.
 ## Limitations (summary)
 
 Handwriting reading is best-effort (always flagged, never guessed); answers are extractive by default
-(an LLM can reword them, off by default); single-node SQLite storage in the prototype; free hosting has
-an ephemeral disk, so the demo re-seeds on restart. Full list and future work:
+(an LLM can reword them, off by default); single-node SQLite storage in the prototype; the free deployment is a single
+small VM with no redundancy. Full list and future work:
 [`docs/IMPLEMENTATION_NOTES.md`](docs/IMPLEMENTATION_NOTES.md#limitations).
 
 ## License

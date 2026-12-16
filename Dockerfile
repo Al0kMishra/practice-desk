@@ -1,11 +1,16 @@
 # Practice Desk: one image = API + web UI + background worker (separate process).
-# Works on Hugging Face Spaces (Docker SDK, port 7860), Render, Fly.io, or any Docker host.
+# Builds natively on x86-64 and ARM64 (Oracle Ampere). Deployment: deploy/oracle/ and docs/DEPLOYMENT.md.
+# Behind a TLS-intercepting proxy, pass its CA certificate as an optional build secret:
+#   docker build --secret id=extra_ca,src=/path/to/proxy-ca.pem .
+# (Not needed on a normal network; the secret never ends up in an image layer.)
 
 # ---- 1. build the React SPA
 FROM node:20-alpine AS web
 WORKDIR /web
 COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci --no-audit --no-fund
+RUN --mount=type=secret,id=extra_ca,required=false \
+    if [ -f /run/secrets/extra_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/extra_ca; fi; \
+    npm ci --no-audit --no-fund
 COPY frontend/ ./
 RUN npm run build
 
@@ -19,12 +24,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* && python3 -m venv /opt/venv
 WORKDIR /app
 COPY backend/requirements.txt backend/requirements.txt
-RUN pip install -r backend/requirements.txt
+RUN --mount=type=secret,id=extra_ca,required=false \
+    if [ -f /run/secrets/extra_ca ]; then export PIP_CERT=/run/secrets/extra_ca; fi; \
+    pip install -r backend/requirements.txt
 COPY backend/app backend/app
 COPY scripts/start.sh scripts/start.sh
 COPY fixtures fixtures
 COPY --from=web /web/dist frontend/dist
-# Run as an unprivileged user (uid 1000 is what Hugging Face Spaces expects).
+# Run as an unprivileged user (uid 1000).
 RUN (userdel -r ubuntu 2>/dev/null || true) && useradd -m -u 1000 app && mkdir -p /data && chown -R app:app /data /app
 USER app
 EXPOSE 7860

@@ -11,7 +11,9 @@ Results on the final code:
 * `pytest`: 28 passed;
 * the live evaluation: 18/18 checks passed, run against a fresh server with `scripts/run_eval.py --pytest`
   (report: `docs/EVALUATION.md`);
-* the Docker runtime container: 18/18, on an earlier build of the same code.
+* the production deployment stack (`deploy/oracle/docker-compose.yml`: the image built from the real
+  `Dockerfile`, behind Caddy over HTTPS): 18/18, plus security, persistence and crash-restart checks
+  (`docs/DEPLOYMENT.md` §7).
 
 **Not done, because it needs the owner's accounts:**
 
@@ -45,7 +47,7 @@ Requirement-by-requirement detail with evidence IDs: `docs/REQUIREMENTS_TRACEABI
 | Implementation notes, limitations, future work, demo guide | Complete | `docs/IMPLEMENTATION_NOTES.md`, `docs/DEMO_GUIDE.md` |
 | Interview preparation | Complete | `docs/INTERVIEW_PREP.md` |
 | Public repository | Complete | https://github.com/Al0kMishra/practice-desk |
-| Free public deployment | **Owner action**; the image runtime is verified | `docs/DEPLOYMENT.md` |
+| Free public deployment | **Owner action** (Oracle Cloud account); the deployment stack is tested | `docs/DEPLOYMENT.md` |
 
 ## 3. Test results (actual, not projected)
 
@@ -53,7 +55,7 @@ Requirement-by-requirement detail with evidence IDs: `docs/REQUIREMENTS_TRACEABI
 |---|---|---|
 | `backend/tests` (pytest) | **28 passed**, about 9 s | Final code; Python 3.13; also earlier on 3.12 |
 | `scripts/run_eval.py` live checks E1–E4, R1–R3, P1–P5, C1–C2, Q1–Q2, S1–S2 | **18/18 passed** | Final code, fresh local server with seeded data |
-| The same checks against the Docker runtime container | **18/18 passed** | Before the last party-detection fix, which changed `fields.py` only; the container was not rebuilt afterwards |
+| The same checks through the deployment stack (Caddy HTTPS + app container from the real `Dockerfile`) | **18/18 passed** | Final code; details in `docs/DEPLOYMENT.md` §7 |
 | Fixture regression (`scripts/extract_file.py` over all 15 fixtures) | Item counts and reconciliation unchanged by the last fix; parties correct | Final code |
 
 The corrupted fixture fails cleanly as `unreadable_pdf` at the extraction stage, after one attempt, by
@@ -78,11 +80,11 @@ design.
    https://github.com/Al0kMishra/practice-desk (public; `main` pushed and checked with `git ls-remote`).
 2. **Record the commit SHA** for the submission form (`git rev-parse HEAD`). Optionally tag it:
    `git tag submission && git push origin submission`.
-3. **Deploy to Hugging Face Spaces** (free) by following `docs/DEPLOYMENT.md` Option A:
-   * `REPO_URL` in `deploy/huggingface/Dockerfile` already points at the repository;
-   * add the Space secret `DEMO_PASSWORD`.
-
-   Render (`render.yaml`) is documented as Option B.
+3. **Deploy free on Oracle Cloud Always Free** by following `docs/DEPLOYMENT.md` §3:
+   create the account, an Ampere A1 VM and the ingress rule for ports 80/443; run
+   `deploy/oracle/setup-vm.sh`; fill in `deploy/oracle/.env` (`SITE_ADDRESS`, `DEMO_PASSWORD`); then run
+   `docker compose up -d --build`. Hugging Face Docker Spaces now need a paid plan, and the other free
+   PaaS tiers are below the measured 1 GB memory peak (comparison in `docs/DEPLOYMENT.md` §2).
 4. **Verify the live URL:**
    * `/api/health` returns `ok: true` with both OCR engines;
    * optionally, run
@@ -107,7 +109,7 @@ design.
 * Storage is single-node SQLite plus a local disk.
 * No invite emails.
 * English OCR only.
-* The free hosting disk is ephemeral, so the demo re-seeds on restart.
+* The free deployment is a single small VM (no redundancy; Oracle can reclaim an idle Always Free VM).
 
 Details and next steps: `docs/IMPLEMENTATION_NOTES.md`.
 
@@ -121,7 +123,7 @@ Details and next steps: `docs/IMPLEMENTATION_NOTES.md`.
 - [x] Implementation notes, limitations, future work
 - [x] Demo guide with screenshots
 - [x] Interview preparation
-- [x] Dockerfile with the runtime verified; HF Spaces and Render configs
+- [x] Dockerfile built end to end; free deployment stack (`deploy/oracle/`) tested locally
 - [x] Public GitHub repository pushed: https://github.com/Al0kMishra/practice-desk
 - [ ] Live demo URL verified and recorded (owner)
 - [ ] Commit SHA and demo password in the private submission form (owner)

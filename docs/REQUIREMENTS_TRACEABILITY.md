@@ -83,9 +83,9 @@ Verification IDs: `E*/R*/P*/C*/Q*/S*` = live checks in `docs/EVALUATION.md`; `te
 
 | Item | Where | Status |
 |---|---|---|
-| Live demo link usable without install | `docs/DEPLOYMENT.md` (HF Spaces steps; image runtime verified) | ⏳ needs the owner's hosting account |
-| Public GitHub repo: source, dependency setup, config example without secrets, README, API/output contract, test instructions, local commands | repo root, `.env.example`, `LLD/LLD.md` §3 & §7 | ⏳ repository creation needs the owner's GitHub approval; contents ✅ |
-| Exact commit SHA or tag | `docs/READINESS_REPORT.md` | ⏳ after push |
+| Live demo link usable without install | `docs/DEPLOYMENT.md` (Oracle Cloud Always Free steps; deployment stack tested) | ⏳ needs the owner's Oracle Cloud account |
+| Public GitHub repo: source, dependency setup, config example without secrets, README, API/output contract, test instructions, local commands | repo root, `.env.example`, `LLD/LLD.md` §3 & §7 | ✅ https://github.com/Al0kMishra/practice-desk |
+| Exact commit SHA or tag | `git rev-parse HEAD` after the final push | ⏳ owner records it in the form |
 | `HLD/` folder with diagrams and required topics | `HLD/` | ✅ |
 | `LLD/` folder: API contracts, data model, access checks, job states, retry/dedupe, citation mapping, upload-to-search sequence | `LLD/` | ✅ |
 | Evidence and evaluation + implementation note | `docs/EVALUATION.md`, `docs/IMPLEMENTATION_NOTES.md` | ✅ |

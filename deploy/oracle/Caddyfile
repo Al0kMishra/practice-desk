@@ -1,0 +1,18 @@
+# HTTPS front door. SITE_ADDRESS is a hostname that resolves to this VM's public IP, for example
+# 140-238-1-2.sslip.io or yourname.duckdns.org. Caddy obtains and renews the certificate itself.
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# The app already sends CSP, X-Frame-Options, nosniff and Referrer-Policy; add HSTS here because
+	# only the proxy knows the site is HTTPS-only.
+	header Strict-Transport-Security "max-age=31536000"
+	header -Server
+
+	# Upload batches: at most 20 files x 25 MB (the app enforces the real limits per file).
+	request_body {
+		max_size 520MB
+	}
+
+	# Caddy replaces any client-supplied X-Forwarded-For with the real client address.
+	reverse_proxy 172.30.0.20:7860
+}

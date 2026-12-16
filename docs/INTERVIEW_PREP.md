@@ -113,7 +113,7 @@ machine, sequence).
   * CSRF double-submit compared with `hmac.compare_digest`;
   * login rate limiting;
   * an audit log of denials.
-* **Secrets:** `DEMO_PASSWORD` comes only from the environment or the hosting secret store. When it is
+* **Secrets:** `DEMO_PASSWORD` comes only from the environment (on the VM, the git-ignored `deploy/oracle/.env`). When it is
   unset, the seed generates a random password and writes it to a file in the data directory rather
   than using a fixed default. No password appears in the logs (checked during the container run).
 
@@ -191,13 +191,12 @@ number makes stale entries unreachable.
 **What did you verify, and what didn't you?**
 Verified:
 * pytest: 28 passed;
-* live evaluation: 18/18, both locally and against the Docker runtime container (restart persistence
-  also checked).
+* live evaluation: 18/18, both locally and through the production deployment stack (Caddy HTTPS +
+  container; persistence, header-spoofing and crash-restart also checked).
 
 Not verified:
-* the public deployment, which needs the owner's hosting account;
-* the image's node build stage inside Docker, because of the sandbox's registry rate limit (the same
-  build was run directly).
+* the public deployment, which needs the owner's Oracle Cloud account;
+* the native ARM64 build and the Let's Encrypt certificate, which only happen on the real VM.
 
 ## 10. Honest limitations to volunteer
 
@@ -207,6 +206,25 @@ Not verified:
 * Storage is single-node.
 * There is no email delivery for invites.
 * OCR models are English only.
-* The free hosting disk is ephemeral, so the demo re-seeds on restart.
+* The free deployment is a single small VM (no redundancy; Oracle can reclaim an idle Always Free VM).
 
 Full list: `docs/IMPLEMENTATION_NOTES.md#limitations`.
+
+## 11. Deployment choice (if asked)
+
+**Why Oracle Cloud rather than a PaaS?** I measured the app before choosing a host:
+
+| | Peak memory |
+|---|---|
+| Both OCR engines, 1 worker | 1,040 MB |
+| Tesseract only | 474 MB |
+
+Every free container PaaS checked (Render, Koyeb, Railway) caps out at 512 MB. Fitting in that would mean
+switching off the second OCR engine, which is what flags ambiguous readings. Those tiers also sleep or
+lose their disk, which breaks the always-on worker and the SQLite data. Hugging Face Docker Spaces now
+need a paid plan.
+
+An Oracle Always Free Arm VM gives at least 12 GB of RAM, a persistent disk and no sleep, with Caddy in
+front for automatic HTTPS. While moving behind a proxy I also found and fixed a real issue: the server
+trusted `X-Forwarded-For` from anyone, which would have let a client bypass the per-IP login rate limit.
+It now trusts only the proxy's address. Details and the evidence: `docs/DEPLOYMENT.md`.

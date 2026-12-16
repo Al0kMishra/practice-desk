@@ -1,0 +1,69 @@
+# Practice Desk on one VM (built and tested for Oracle Cloud Always Free, Ampere A1, Ubuntu 24.04).
+#   caddy : the only container with published ports. It terminates HTTPS (automatic Let's Encrypt
+#           certificate), adds HSTS and forwards to the app on a private network.
+#   app   : the API + web UI + separate background worker (scripts/start.sh), with data on a named
+#           volume, so documents, the index and users survive restarts and redeploys.
+# Usage (from this folder): cp .env.example .env, edit it, then:  docker compose up -d --build
+name: practice-desk
+
+services:
+  app:
+    build:
+      context: ../..
+    image: practice-desk:local
+    restart: unless-stopped
+    environment:
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?set DEMO_PASSWORD in deploy/oracle/.env}
+      PORT: "7860"
+      COOKIE_SECURE: "1"
+      SEED_DEMO: ${SEED_DEMO:-1}
+      # Both OCR engines stay on: the consensus check is what flags ambiguous readings.
+      SECONDARY_OCR: "1"
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-2}
+      # Only Caddy may set X-Forwarded-For; anyone else's header is ignored (login rate limit stays per client).
+      FORWARDED_ALLOW_IPS: 172.30.0.10
+    volumes:
+      - app-data:/data
+    networks:
+      web:
+        ipv4_address: 172.30.0.20
+    # Not published on the host: reachable only through Caddy.
+    expose:
+      - "7860"
+    mem_limit: ${APP_MEM_LIMIT:-4g}
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in deploy/oracle/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      web:
+        ipv4_address: 172.30.0.10
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+networks:
+  web:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  app-data:
+  caddy-data:
+  caddy-config:
