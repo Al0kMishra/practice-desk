@@ -1,0 +1,11 @@
+# Runtime
+fastapi==0.168.1
+uvicorn==0.54.0
+python-multipart>=0.0.9
+pdfplumber==0.11.10
+pypdfium2==5.14.0
+pillow>=11
+numpy>=2
+rapidocr_onnxruntime==1.2.3
+onnxruntime>=1.18
+# System dependency (not pip): tesseract-ocr 5.x with the eng + osd traineddata
