@@ -240,6 +240,9 @@ def export_workspace(ctx: WorkspaceCtx = Depends(workspace_dep)):
         res = json.loads(r["result_json"]) if r["result_json"] else None
         docs.append({"document_id": r["id"], "filename": r["filename"], "status": r["status"], "doc_type": r["doc_type"],
                      "invoice": res.get("invoice") if res else None, "parties": res.get("parties") if res else None,
+                     "key_values": res.get("key_values") if res else None, "tables": res.get("tables") if res else None,
+                     "sections": res.get("sections") if res else None, "page_count": res.get("page_count") if res else None,
+                     "pipeline_version": res.get("pipeline_version") if res else None,
                      "warnings": res.get("warnings") if res else None, "flags": res.get("flags") if res else None})
     payload = {"firm": ctx.firm_name, "workspace": ctx.workspace_name, "exported_at": db.now(), "documents": docs}
     return JSONResponse(payload, headers={"Content-Disposition": f'attachment; filename="workspace_{ctx.workspace_id}_export.json"'})

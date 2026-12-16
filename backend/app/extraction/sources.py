@@ -18,6 +18,7 @@ import io
 import math
 import re
 import shutil
+import os
 import subprocess
 import tempfile
 import threading
@@ -127,7 +128,10 @@ def _run_tesseract(img: Image.Image, args: list[str], timeout: int) -> str:
         p = Path(td) / "page.png"
         img.save(p)
         try:
-            r = subprocess.run(["tesseract", str(p), "stdout", *args], capture_output=True, timeout=timeout)
+            # One OpenMP thread per call: parallelism comes from the worker pool. Without this,
+            # concurrent Tesseract processes oversubscribe the CPUs and slow down by 10x+.
+            env = {**os.environ, "OMP_THREAD_LIMIT": "1"}
+            r = subprocess.run(["tesseract", str(p), "stdout", *args], capture_output=True, timeout=timeout, env=env)
         except subprocess.TimeoutExpired as e:
             raise ExtractionError("ocr_timeout", f"OCR timed out after {timeout}s.", transient=True) from e
         if r.returncode != 0:

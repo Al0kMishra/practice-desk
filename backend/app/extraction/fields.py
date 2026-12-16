@@ -184,6 +184,18 @@ def _resolve_gstin(p: dict) -> None:
             p["evidence"].append({**r["anchor"], "field": "gstin"})
 
 
+def _inline_role(key: str | None) -> str | None:
+    if not key or len(key) > 24:
+        return None
+    for role, pat in ROLE_PATTERNS:
+        if role in ("reference", "registrant"):
+            continue
+        m = pat.search(key)
+        if m and m.group(0).strip().lower() == key.strip().lower():
+            return role
+    return None
+
+
 def extract_parties(kvs: list[dict], doc_id: str, doc_type: str) -> list[dict]:
     parties: dict[tuple[str, int], dict] = {}
 
@@ -201,6 +213,14 @@ def extract_parties(kvs: list[dict], doc_id: str, doc_type: str) -> list[dict]:
         if key and re.fullmatch(r"(manufacturer|manufactured\s*by|made\s*by|producer)", key, re.I):
             p = get("manufacturer", a["page"])
             if not p["name"]:
+                p["name"] = val
+                p["evidence"].append({**a, "field": "name"})
+            continue
+        inline_role = _inline_role(key)
+        if inline_role:
+            # "Seller: X" / "Bill to: Y" style labels name the party directly.
+            p = get(inline_role, a["page"])
+            if not p["name"] and not GSTIN_RE.search(val) and len(val) <= 80:
                 p["name"] = val
                 p["evidence"].append({**a, "field": "name"})
             continue
@@ -317,6 +337,10 @@ def extract_line_items(pages: list[dict], doc_id: str) -> tuple[list[dict], list
                         in_table_summaries.append({"label": label_text.strip(" :"), "amount_text": amt_cell["plain"], "page": p["page"],
                                                    "bbox": r["bbox"], "ref": r["id"], "status": amt_cell["status"]})
                     continue
+                sku_text = ((_cell(r, mp.get("sku")) or {}).get("plain") or "").strip()
+                if not desc and not sku_text and label_text and len(label_text) < 70 and any(
+                        pat.search(label_text) for _, pat in SUMMARY_LABELS):
+                    continue  # tax / charge rows (e.g. "GST 12%", "Freight") laid out inside the item grid
                 qcell = _cell(r, mp.get("quantity"))
                 qty = _value(qcell, lambda s: parse_quantity(s)[0], doc_id, p["page"], r["id"])
                 uom = parse_quantity(qcell["plain"])[1] if qcell and qcell["status"] == "ok" else None
@@ -388,7 +412,9 @@ def extract_summary_amounts(pages: list[dict], doc_id: str, extra: list[dict]) -
     for e in extra:
         amt = parse_amount(e["amount_text"])
         if amt is not None:
-            found.append({"kind": "total" if re.search(r"total|due", e["label"], re.I) else "subtotal",
+            kind = next((c for c, pat in SUMMARY_LABELS if pat.search(e["label"])), None) or (
+                "total" if re.search(r"total|due", e["label"], re.I) else "subtotal")
+            found.append({"kind": kind,
                           "label": e["label"], "value": amt, "status": e["status"],
                           "anchor": anchor(doc_id, e["page"], e["bbox"], e["ref"], e["label"])})
     return found

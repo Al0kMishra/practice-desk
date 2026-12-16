@@ -13,9 +13,11 @@ another firm produce the same 403 "no access" response.
 """
 from __future__ import annotations
 
+import hmac
+
 from dataclasses import dataclass
 
-from fastapi import Cookie, Depends, Header, HTTPException, Request
+from fastapi import Cookie, Depends, HTTPException, Request
 
 from . import db
 from .security import SESSION_COOKIE, lookup_session
@@ -50,7 +52,7 @@ def current_user(request: Request, pd_session: str | None = Cookie(default=None)
     user = CurrentUser(id=s["user_id"], email=s["email"], name=s["name"], csrf_token=s["csrf_token"])
     if request.method not in ("GET", "HEAD", "OPTIONS"):
         sent = request.headers.get("x-csrf-token", "")
-        if not sent or sent != user.csrf_token:
+        if not sent or not hmac.compare_digest(sent, user.csrf_token):
             raise HTTPException(status_code=403, detail="Missing or invalid CSRF token.")
     return user
 
