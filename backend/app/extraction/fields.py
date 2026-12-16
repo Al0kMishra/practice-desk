@@ -96,6 +96,9 @@ def _role_of_header(text: str) -> str | None:
     t = text.strip()
     if not t or ":" in t or len(t.split()) > 6 or len(t) > 48:
         return None
+    # Document titles such as "Vendor Service Agreement" name a document type, not a party box.
+    if re.search(r"\b(agreement|contract|schedule|terms|policy|notice|register|report|statement)\b", t, re.I):
+        return None
     for role, pat in ROLE_PATTERNS:
         if pat.search(t):
             return role
@@ -244,7 +247,9 @@ def extract_parties(kvs: list[dict], doc_id: str, doc_type: str) -> list[dict]:
                 "readings": list(dict.fromkeys([primary] + alts)), "status": kv["status"], "anchor": a})
         elif key:
             p["attributes"][key.lower()] = val
-        elif not p["name"] and not GSTIN_RE.search(val) and len(val) <= 80:
+        elif (not p["name"] and not GSTIN_RE.search(val) and len(val) <= 80 and "|" not in val
+              and doc_type in ("invoice", "credit_note", "registration", "receiving_log")):
+            # An unlabelled line under a party heading is the party name only on transactional documents.
             p["name"] = val
             p["evidence"].append({**a, "field": "name"})
         else:

@@ -1,0 +1,18 @@
+flowchart TD
+  R[Request] --> S{valid session cookie?}
+  S -- no --> E401[401]
+  S -- yes --> C{non-GET?}
+  C -- yes --> T{"X-CSRF-Token matches session<br/>(constant-time)"}
+  T -- no --> E403a[403]
+  C -- no --> K
+  T -- yes --> K{resource kind}
+  K -- firm --> F{"membership in firm?"}
+  F -- no --> D["403 no access + audit: denied"]
+  F -- yes --> M{manage action?}
+  M -- yes --> O{role in owner/admin?} -- no --> D
+  K -- workspace --> W1[load workspace by id] --> W2{"exists and caller is a member of its firm?"} -- no --> D
+  W2 -- yes --> W3{"owner/admin, or assigned to this workspace?"} -- no --> D
+  K -- document --> D1[load document] --> D2["require_workspace of the document"] --> D3{"document firm == workspace firm?"} -- no --> D
+  W3 -- yes --> OK[handler; every SQL also filters firm_id AND workspace_id]
+  O -- yes --> OK
+  D3 -- yes --> OK

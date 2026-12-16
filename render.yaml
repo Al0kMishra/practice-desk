@@ -1,0 +1,19 @@
+# Render Blueprint (free web service, Docker). Disk is ephemeral on the free plan: demo data re-seeds on restart.
+services:
+  - type: web
+    name: practice-desk
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: "7860"
+      - key: DEMO_PASSWORD
+        sync: false   # you are prompted for it when the Blueprint is created; never committed
+      # Free instances have ~0.1 CPU / 512 MB RAM: one worker, Tesseract only (more words get flagged
+      # "uncertain" without the second engine's agreement). Prefer Hugging Face Spaces (2 vCPU / 16 GB).
+      - key: WORKER_CONCURRENCY
+        value: "1"
+      - key: SECONDARY_OCR
+        value: "0"

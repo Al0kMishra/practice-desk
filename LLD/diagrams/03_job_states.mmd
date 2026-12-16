@@ -1,0 +1,11 @@
+stateDiagram-v2
+  [*] --> queued: upload accepted (same tx as document row)
+  queued --> running: claim (fair, lease 300 s, attempts+1)
+  retry_wait --> running: claim when run_after <= now
+  running --> running: stage extraction → indexing (checkpoint written)
+  running --> succeeded: indexing published (doc ready, generation+1)
+  running --> retry_wait: transient error and attempts < 3 (backoff 3 s·2^(n-1))
+  running --> retry_wait: lease expired (worker lost), attempts < 3
+  running --> failed: permanent error (e.g. unreadable_pdf) or attempts exhausted
+  failed --> queued: manual retry (attempts reset; resumes at indexing if checkpoint exists)
+  succeeded --> [*]

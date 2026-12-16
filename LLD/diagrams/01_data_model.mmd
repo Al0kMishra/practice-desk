@@ -1,0 +1,149 @@
+erDiagram
+  users ||--o{ memberships : has
+  firms ||--o{ memberships : has
+  firms ||--o{ workspaces : owns
+  workspaces ||--o{ workspace_assignments : grants
+  users ||--o{ workspace_assignments : receives
+  firms ||--o{ invites : issues
+  workspaces ||--o{ documents : contains
+  documents ||--o{ jobs : processed_by
+  jobs ||--o{ job_events : logs
+  documents ||--o| extractions : checkpoint
+  documents ||--o{ pages : renders
+  documents ||--o{ chunks : indexed_as
+  workspaces ||--o{ query_cache : caches
+  workspaces ||--o{ chat_messages : history
+  users ||--o{ sessions : has
+
+  users {
+    text id PK
+    text email UK
+    text password_hash "scrypt"
+  }
+  sessions {
+    text token_hash PK "sha256(token)"
+    text user_id
+    text csrf_token
+    real expires_at
+  }
+  firms {
+    text id PK
+    text name
+  }
+  memberships {
+    text firm_id PK
+    text user_id PK
+    text role "owner|admin|accountant|client"
+  }
+  workspaces {
+    text id PK
+    text firm_id
+    text name "unique per firm"
+    int index_generation
+  }
+  workspace_assignments {
+    text workspace_id PK
+    text user_id PK
+    text firm_id
+  }
+  invites {
+    text id PK
+    text firm_id
+    text email
+    text role
+    text workspace_id
+    text token_hash UK
+    real expires_at
+    real accepted_at
+  }
+  documents {
+    text id PK
+    text firm_id
+    text workspace_id
+    text filename
+    text kind
+    text sha256 "unique per workspace"
+    text status
+    text stage
+    text failed_stage
+    text error_code
+    int page_count
+    text doc_type
+  }
+  jobs {
+    text id PK
+    text document_id
+    text firm_id
+    text status
+    text stage
+    int attempts
+    int max_attempts
+    real run_after
+    text lease_owner
+    real lease_expires_at
+    text fault_plan
+  }
+  job_events {
+    int id PK
+    text job_id
+    text document_id
+    real at
+    text event
+    text detail
+  }
+  extractions {
+    text document_id PK
+    text firm_id
+    text workspace_id
+    text pipeline_version
+    text result_json
+  }
+  pages {
+    text document_id PK
+    int page_no PK
+    real width
+    real height
+    text image_path
+  }
+  chunks {
+    int rowid PK
+    text id UK
+    text document_id
+    text firm_id
+    text workspace_id
+    int page_no
+    text kind
+    text section
+    text text
+    text context
+    text bbox
+    text meta
+    int ordinal
+  }
+  query_cache {
+    text cache_key PK
+    text firm_id
+    text workspace_id
+    int generation
+    text payload
+    real expires_at
+    int hits
+  }
+  chat_messages {
+    text id PK
+    text firm_id
+    text workspace_id
+    text user_id
+    text role
+    text content
+    text payload
+  }
+  audit_log {
+    int id PK
+    real at
+    text user_id
+    text firm_id
+    text action
+    text target
+    text outcome
+  }

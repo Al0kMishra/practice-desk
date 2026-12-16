@@ -1,0 +1,13 @@
+flowchart LR
+  LB[Load balancer] --> API1[API pods<br/>stateless, autoscale on RPS/latency]
+  API1 --> PG[(Postgres<br/>metadata, jobs outbox, RLS by firm_id)]
+  API1 --> OS[(Search cluster<br/>OpenSearch / Postgres FTS<br/>routing key = firm_id)]
+  API1 --> RC[(Redis<br/>answer cache, rate limits)]
+  API1 --> S3[(Object storage<br/>per-firm prefixes, SSE-KMS)]
+  PG --> QD[Queue / dispatcher<br/>per-firm token buckets]
+  QD --> TXT[Text-layer workers<br/>cheap CPU, high concurrency]
+  QD --> OCR[OCR workers<br/>CPU pool, autoscale on backlog age]
+  QD --> IDX[Indexing workers]
+  OCR --> S3
+  IDX --> OS
+  API1 -.-> LLMGW[LLM gateway<br/>timeouts, circuit breaker, budget per firm]

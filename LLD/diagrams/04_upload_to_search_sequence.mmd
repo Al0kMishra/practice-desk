@@ -1,0 +1,37 @@
+sequenceDiagram
+  autonumber
+  actor U as Accountant (browser)
+  participant API as API
+  participant DB as SQLite (docs, jobs, chunks, FTS)
+  participant BS as Blob store
+  participant W as Worker process
+  U->>API: POST /workspaces/{wid}/documents (files, CSRF)
+  API->>API: require_workspace (firm membership + assignment)
+  API->>API: size/type/magic-byte checks, sha256
+  API->>DB: SELECT document WHERE workspace_id, sha256
+  alt same bytes already in workspace
+    API-->>U: 202 {status: duplicate, document_id: existing}
+  else new
+    API->>BS: put blobs/firm/ws/sha256 (atomic)
+    API->>DB: BEGIN, INSERT document(queued), INSERT job(queued), event queued, COMMIT
+    API-->>U: 202 {status: accepted, document_id, job_id}
+  end
+  loop every 1.5 s while not terminal
+    U->>API: GET /workspaces/{wid}/documents
+    API-->>U: statuses (queued / processing·stage / retrying / ready / failed)
+  end
+  W->>DB: BEGIN IMMEDIATE, claim fairest job, lease, doc=processing(extraction), COMMIT
+  W->>BS: read original
+  W->>W: text layer / consensus OCR / layout / fields / reconciliation
+  W->>BS: save page renders
+  W->>DB: BEGIN, replace extraction checkpoint + pages, COMMIT, stage=indexing
+  W->>DB: DELETE staged chunks, INSERT chunks in batches (doc not ready → invisible)
+  W->>DB: BEGIN, doc=ready, workspace.index_generation+=1, job=succeeded, COMMIT
+  U->>API: POST /workspaces/{wid}/ask {question}
+  API->>DB: cache lookup (key includes new generation) → miss
+  API->>DB: FTS5 MATCH … firm_id, workspace_id, status='ready'
+  API->>API: rerank, compose extractive answer, citations with page+bbox
+  API->>DB: store cache entry (if generation unchanged), chat messages
+  API-->>U: answer + citations + cache status
+  U->>API: GET /documents/{id}/pages/{p}/image (citation click)
+  API-->>U: upright page JPEG, SPA overlays bbox highlight

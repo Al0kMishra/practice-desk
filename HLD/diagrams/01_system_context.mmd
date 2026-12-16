@@ -1,0 +1,17 @@
+flowchart LR
+  subgraph Browser["Browser (accountant / client user)"]
+    UI["React SPA<br/>active Firm › Client always shown"]
+  end
+  subgraph Server["Practice Desk service (one container in the prototype)"]
+    API["API (FastAPI)<br/>authn · CSRF · authz on every request"]
+    W["Worker process<br/>OCR · extraction · indexing"]
+    DB[("SQLite (WAL)<br/>metadata · job queue · FTS5 index · answer cache")]
+    BLOB[("Blob store<br/>originals + page renders<br/>blobs/&lt;firm&gt;/&lt;workspace&gt;/&lt;sha256&gt;")]
+  end
+  LLM["Optional LLM API<br/>(off by default)"]
+  UI -- "HTTPS, session cookie + CSRF header" --> API
+  API --> DB
+  API --> BLOB
+  W --> DB
+  W --> BLOB
+  API -. "cited evidence only, if enabled" .-> LLM

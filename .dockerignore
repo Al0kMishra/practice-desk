@@ -1,0 +1,10 @@
+**/node_modules
+frontend/dist
+**/__pycache__
+**/*.pyc
+data
+eval/out
+.git
+.env
+*.sqlite3*
+backend/tests

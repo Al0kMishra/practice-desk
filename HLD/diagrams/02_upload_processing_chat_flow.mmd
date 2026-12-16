@@ -1,0 +1,29 @@
+flowchart TB
+  subgraph FirmA["Firm A (tenant)"]
+    direction TB
+    subgraph WS1["Client workspace: Juniper"]
+      U1[Upload] --> D1[(documents)]
+    end
+    subgraph WS2["Client workspace: Meridian"]
+      U2[Upload] --> D2[(documents)]
+    end
+  end
+  subgraph FirmB["Firm B (tenant)"]
+    subgraph WS3["Client workspace: Lab"]
+      U3[Upload] --> D3[(documents)]
+    end
+  end
+  D1 & D2 & D3 --> Q[["Job queue (fair by firm)<br/>queued → running → succeeded / retry_wait / failed"]]
+  Q --> X["Extraction stage<br/>text layer · consensus OCR · layout · tables · fields · reconciliation"]
+  X --> CK[("Extraction checkpoint<br/>(per document)")]
+  CK --> IX["Indexing stage<br/>evidence units → staged chunks → atomic publish"]
+  IX --> FTS[("FTS5 index rows<br/>scoped by firm_id + workspace_id")]
+  IX --> GEN["workspace.index_generation += 1"]
+  subgraph Chat["Ask (per workspace)"]
+    QQ[Question] --> C{"Answer cache<br/>key incl. generation"}
+    C -- hit --> A[Answer + citations]
+    C -- miss --> R["Retrieve (FTS5 BM25, Ready docs only, this workspace)<br/>→ rerank → compose extractive answer"]
+    R --> A
+  end
+  FTS --> R
+  GEN --> C

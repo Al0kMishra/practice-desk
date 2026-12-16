@@ -175,7 +175,7 @@ export function DocumentsPage() {
                     </td>
                     <td className="small">{fmtTime(d.created_at)}</td>
                     <td className="actions">
-                      {d.status === "failed" && <button className="btn small" onClick={() => retry(d)}>Retry</button>}
+                      {d.status === "failed" && info.role !== "client" && <button className="btn small" onClick={() => retry(d)}>Retry</button>}
                       {info.role !== "client" && <button className="btn ghost small danger" onClick={() => remove(d)}>Delete</button>}
                     </td>
                   </tr>
