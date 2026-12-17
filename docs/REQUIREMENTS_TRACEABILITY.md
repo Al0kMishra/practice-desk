@@ -83,7 +83,7 @@ Verification IDs: `E*/R*/P*/C*/Q*/S*` = live checks in `docs/EVALUATION.md`; `te
 
 | Item | Where | Status |
 |---|---|---|
-| Live demo link usable without install | `docs/DEPLOYMENT.md` (Oracle Cloud Always Free steps; deployment stack tested) | ⏳ needs the owner's Oracle Cloud account |
+| Live demo link usable without install | https://practicedesk-assignment.duckdns.org (`docs/DEPLOYMENT.md`) | ✅ live; `run_eval.py` 18/18 against the public URL |
 | Public GitHub repo: source, dependency setup, config example without secrets, README, API/output contract, test instructions, local commands | repo root, `.env.example`, `LLD/LLD.md` §3 & §7 | ✅ https://github.com/Al0kMishra/practice-desk |
 | Exact commit SHA or tag | `git rev-parse HEAD` after the final push | ⏳ owner records it in the form |
 | `HLD/` folder with diagrams and required topics | `HLD/` | ✅ |

@@ -10,7 +10,8 @@ APIs. The chosen free host is an **Oracle Cloud Always Free VM**, with Caddy in 
 | Item | Status |
 |---|---|
 | Public GitHub repository | https://github.com/Al0kMishra/practice-desk (public) |
-| Live demo URL | **Not deployed yet.** It needs the owner's Oracle Cloud account (steps in §3). Add the URL here and to the submission form once it is verified. |
+| Live demo URL | **https://practicedesk-assignment.duckdns.org**: live and verified on 2026-12-17. `scripts/run_eval.py` passed **18/18** against the public URL. Demo credentials are in the private submission form only. |
+| Current host | Oracle Cloud, VM.Standard.E5.Flex (x86, 1 OCPU, 4 GB, Ubuntu 24.04), Mumbai, behind Caddy with a Let's Encrypt certificate. Always Free Arm capacity was unavailable, so this VM runs on the account's **30-day trial credits**. Before the trial ends, move to the Always Free Arm VM (`launch-retry.sh` keeps trying) or upgrade the account; the DuckDNS name is then pointed at the new IP, so the URL stays the same. |
 | Image and deployment stack | Built and tested end to end in this environment (§7) |
 
 ## 1. What the app needs (measured, not estimated)
@@ -373,7 +374,24 @@ local testing only, add `-e COOKIE_SECURE=0`. If you build behind a TLS-intercep
 * A persistent volume, or managed Postgres plus object storage (see `HLD/HLD.md` §7).
 * Ship logs and the `/api/firms/{id}/ops` signals to monitoring, and alert on backlog age and p95 latency.
 
-## 7. What was verified (2026-12-16, in the build environment, x86-64)
+## 7. What was verified
+
+### Live deployment (2026-12-17)
+
+* The VM was created on Oracle Cloud (VM.Standard.E5.Flex, Ubuntu 24.04.5, x86-64). `setup-vm.sh` installed
+  Docker 29.1.3 and Compose 2.40.3, and inserted the 80/443 rules before Oracle's REJECT rule on the real
+  image.
+* `docker compose up -d --build` built the image on the VM and started both containers.
+* Caddy obtained a production Let's Encrypt certificate for `practicedesk-assignment.duckdns.org`. The first
+  attempts failed only because the VM sat in a different subnet from the one whose security list had been
+  opened.
+* `scripts/run_eval.py --base https://practicedesk-assignment.duckdns.org` was run from the VM against the
+  public HTTPS URL and passed **18/18**. The run adds test documents to the demo workspaces, so reset the
+  demo data afterwards with a fresh password, so reviewers start clean:
+  `docker compose down && docker volume rm practice-desk_app-data && docker compose up -d`, after
+  changing `DEMO_PASSWORD` in `.env`. The certificate is kept.
+
+### Build environment (2026-12-16, x86-64)
 
 * **The production `Dockerfile` built end to end**, both the Node and the Ubuntu stages, using the
   optional `extra_ca` build secret for this sandbox's proxy. Earlier, only the runtime stage could be

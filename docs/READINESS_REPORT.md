@@ -15,12 +15,13 @@ Results on the final code:
   `Dockerfile`, behind Caddy over HTTPS): 18/18, plus security, persistence and crash-restart checks
   (`docs/DEPLOYMENT.md` §7).
 
-**Not done, because it needs the owner's accounts:**
+**Live deployment:** https://practicedesk-assignment.duckdns.org, on Oracle Cloud behind Caddy with a
+Let's Encrypt certificate. `scripts/run_eval.py` passed **18/18 against the public URL** on 2026-12-17.
+The VM runs on the Oracle account's 30-day trial credits, because Always Free Arm capacity was
+unavailable; see `docs/DEPLOYMENT.md` (Status) for the move to Always Free.
 
-* the free public deployment;
-* the commit SHA in the submission form.
-
-No deployment is claimed.
+**Remaining for the owner:** put the commit SHA, the URL and the demo password in the private submission
+form.
 
 ## 2. Coverage of the brief
 
@@ -47,7 +48,7 @@ Requirement-by-requirement detail with evidence IDs: `docs/REQUIREMENTS_TRACEABI
 | Implementation notes, limitations, future work, demo guide | Complete | `docs/IMPLEMENTATION_NOTES.md`, `docs/DEMO_GUIDE.md` |
 | Interview preparation | Complete | `docs/INTERVIEW_PREP.md` |
 | Public repository | Complete | https://github.com/Al0kMishra/practice-desk |
-| Free public deployment | **Owner action** (Oracle Cloud account); the deployment stack is tested | `docs/DEPLOYMENT.md` |
+| Free public deployment | Complete: https://practicedesk-assignment.duckdns.org, 18/18 live checks | `docs/DEPLOYMENT.md` |
 
 ## 3. Test results (actual, not projected)
 
@@ -80,17 +81,12 @@ design.
    https://github.com/Al0kMishra/practice-desk (public; `main` pushed and checked with `git ls-remote`).
 2. **Record the commit SHA** for the submission form (`git rev-parse HEAD`). Optionally tag it:
    `git tag submission && git push origin submission`.
-3. **Deploy free on Oracle Cloud Always Free** by following `docs/DEPLOYMENT.md` §3:
-   create the account, an Ampere A1 VM and the ingress rule for ports 80/443; run
-   `deploy/oracle/setup-vm.sh`; fill in `deploy/oracle/.env` (`SITE_ADDRESS`, `DEMO_PASSWORD`); then run
-   `docker compose up -d --build`. Hugging Face Docker Spaces now need a paid plan, and the other free
-   PaaS tiers are below the measured 1 GB memory peak (comparison in `docs/DEPLOYMENT.md` §2).
-4. **Verify the live URL:**
-   * `/api/health` returns `ok: true` with both OCR engines;
-   * optionally, run
-     `python scripts/run_eval.py --base <url> --password '<DEMO_PASSWORD>' --no-report`.
-5. **Update the docs:** put the URL in `docs/DEPLOYMENT.md` (Status table) and in the private submission
-   form, together with the demo password. Never commit the password.
+3. ~~Deploy and verify.~~ **Done:** https://practicedesk-assignment.duckdns.org, 18/18 live checks passed.
+4. **Reset the demo** after any evaluation run, with a fresh password (command in `docs/DEPLOYMENT.md` §7),
+   and put the URL and password in the private submission form. Never commit the password.
+5. **Before the Oracle trial ends** (30 days after sign-up): move to the Always Free Arm VM when
+   `deploy/oracle/launch-retry.sh` gets capacity, and point the DuckDNS name at its IP. Otherwise upgrade
+   the account so the trial VM is kept.
 
 ## 6. Security and hygiene checks before submission
 
@@ -125,5 +121,5 @@ Details and next steps: `docs/IMPLEMENTATION_NOTES.md`.
 - [x] Interview preparation
 - [x] Dockerfile built end to end; free deployment stack (`deploy/oracle/`) tested locally
 - [x] Public GitHub repository pushed: https://github.com/Al0kMishra/practice-desk
-- [ ] Live demo URL verified and recorded (owner)
+- [x] Live demo URL verified (18/18) and recorded: https://practicedesk-assignment.duckdns.org
 - [ ] Commit SHA and demo password in the private submission form (owner)
