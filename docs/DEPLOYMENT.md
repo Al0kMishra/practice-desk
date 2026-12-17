@@ -205,6 +205,13 @@ If Caddy reports a Let's Encrypt rate limit for `sslip.io`, use a free DuckDNS n
   `"ocr_secondary": true`. Seeding the demo data takes a minute or two after the first start.
 * Sign in at `https://<SITE_ADDRESS>` as `asha@northstar.demo` with your `DEMO_PASSWORD`, then follow
   `docs/DEMO_GUIDE.md`.
+* Check every endpoint against the live site, from the VM in `~/practice-desk` (standard library only;
+  it creates its own test firm and signs up 3 accounts, so run it at most once per hour):
+
+  ```bash
+  python3 scripts/check_endpoints.py --base https://<SITE_ADDRESS>
+  ```
+
 * Optionally, run the full live evaluation from your computer:
 
   ```bash

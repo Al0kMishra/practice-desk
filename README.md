@@ -104,6 +104,15 @@ Live evaluation of the brief's demos against a running server (writes `docs/EVAL
 python scripts/run_eval.py --base http://127.0.0.1:8000 --password choose-a-password --pytest
 ```
 
+Endpoint check of **all 31 API operations** plus the web pages and the security responses: sign-up,
+uploads, processing, extraction, page images, originals, search, ask, cache, chat, export, invites,
+assignments, retry, delete, logout, cross-firm 403s and CSRF. It uses only the Python standard
+library, works in a new test firm it creates, and needs no password:
+
+```bash
+python3 scripts/check_endpoints.py --base http://127.0.0.1:8000
+```
+
 Extract a file locally without the server: `python scripts/extract_file.py OUT_DIR file.pdf ...`.
 
 ## Configuration
