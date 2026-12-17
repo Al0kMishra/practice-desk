@@ -156,8 +156,8 @@ deploy/tunnel/      no-card option: app + Cloudflare Quick Tunnel on your own co
 | Optional | Anthropic or any OpenAI-compatible API to *reword* extractive answers — **disabled by default and not used in the demo or evaluation** | – |
 
 No external API is called at runtime in the default configuration; all OCR and retrieval runs locally on
-CPU. This project was built with the help of an AI coding assistant (Claude Code); all code was executed
-and verified as described in `docs/EVALUATION.md`.
+CPU. AI coding assistance was used during development; all code was executed, tested and verified as
+described in `docs/EVALUATION.md`.
 
 ## Security notes
 
