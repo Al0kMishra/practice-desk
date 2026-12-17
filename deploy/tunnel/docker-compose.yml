@@ -1,0 +1,59 @@
+# Practice Desk on your own computer, published at a public HTTPS address through a Cloudflare
+# Quick Tunnel. No cloud account, no credit card and no open router ports are needed: cloudflared only
+# makes outbound connections. The public URL works while this computer is on and the stack is running.
+#   app    : API + web UI + separate background worker, with data on a named volume (survives restarts)
+#   tunnel : cloudflared; prints a random https://<words>.trycloudflare.com address in its log
+# Usage (from this folder): cp .env.example .env, edit it, then:  docker compose up -d --build
+#   Public URL:  docker compose logs tunnel | grep -o 'https://[a-z0-9-]*\.trycloudflare\.com'
+name: practice-desk-tunnel
+
+services:
+  app:
+    build:
+      context: ../..
+    image: practice-desk:local
+    restart: unless-stopped
+    environment:
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?set DEMO_PASSWORD in deploy/tunnel/.env}
+      PORT: "7860"
+      COOKIE_SECURE: "1"
+      SEED_DEMO: ${SEED_DEMO:-1}
+      SECONDARY_OCR: "1"
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-2}
+      # Only cloudflared may set X-Forwarded-For. Cloudflare appends the real client address to the right
+      # of the header, and the app takes the right-most untrusted address, so spoofed values are ignored.
+      FORWARDED_ALLOW_IPS: 172.31.0.10
+    volumes:
+      - app-data:/data
+    networks:
+      tunnelnet:
+        ipv4_address: 172.31.0.20
+    # Also reachable from this computer only, at http://localhost:7860 (not from your network).
+    ports:
+      - "127.0.0.1:7860:7860"
+    mem_limit: ${APP_MEM_LIMIT:-3g}
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    depends_on:
+      - app
+    command: tunnel --no-autoupdate --url http://172.31.0.20:7860
+    networks:
+      tunnelnet:
+        ipv4_address: 172.31.0.10
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+networks:
+  tunnelnet:
+    ipam:
+      config:
+        - subnet: 172.31.0.0/24
+
+volumes:
+  app-data:

@@ -73,10 +73,26 @@ export function DocumentsPage() {
     setErr(null);
     const out: UploadResult[] = [];
     const per = info?.limits.max_files_per_batch ?? 20;
+    // Each request also stays under ~90 MB, so uploads pass proxies and tunnels with a 100 MB body cap
+    // (Cloudflare). The server still enforces its own per-file and per-batch limits.
+    const MAX_REQUEST_BYTES = 90 * 1024 * 1024;
+    const batches: File[][] = [];
+    let cur: File[] = [];
+    let curBytes = 0;
+    for (const f of list) {
+      if (cur.length && (cur.length >= per || curBytes + f.size > MAX_REQUEST_BYTES)) {
+        batches.push(cur);
+        cur = [];
+        curBytes = 0;
+      }
+      cur.push(f);
+      curBytes += f.size;
+    }
+    if (cur.length) batches.push(cur);
     try {
-      for (let i = 0; i < list.length; i += per) {
+      for (const batch of batches) {
         const fd = new FormData();
-        list.slice(i, i + per).forEach((f) => fd.append("files", f, f.name));
+        batch.forEach((f) => fd.append("files", f, f.name));
         fd.append("simulate", simulate);
         const r = await api.upload<{ results: UploadResult[] }>(`/api/workspaces/${wsId}/documents`, fd);
         out.push(...r.results);

@@ -226,6 +226,95 @@ the instance, so:
 Upgrading the account to Pay As You Go removes this policy while Always Free resources stay free, but it
 makes the account billable for anything beyond them. That is your choice, and nothing here requires it.
 
+## 3a. Without a credit card
+
+### What was tested (2026-12-17)
+
+| Option | Result |
+|---|---|
+| **Vercel Hobby** (alone or as a hybrid) | **Not suitable.** See the list below the table. |
+| **Northflank Sandbox, 1 GB size** (0.5 vCPU / 1 GB, about $12 of the $20 free credit) | **Runs out of memory.** The real image ran under a hard 1 GB limit with 0.5 CPU and 1 worker. The kernel killed the worker while it seeded the fixtures (`OOMKilled=true`). The 2 GB size costs $24 a month, more than the credit, and sources disagree on whether the Sandbox needs a card. |
+| **512 MB free tiers** (Render, Koyeb, Railway) with the second OCR engine switched off | **Breaks required demos.** With Tesseract only, `run_eval.py` passed 15/18. E4 lost the GSTIN ambiguity, and Q1/Q2 (the brief's supplier/manufacturer demo) failed. E3 passed but raised 25 flags instead of 7. These tiers also sleep and wipe their disk. |
+| **Shrinking the second engine's input** (to fit 1 GB) | **Rejected.** Peak memory dropped from 772 MB to 448 MB, but OCR output changed: 40 of 118 lines differed at 2000 px, and a new misreading appeared at 1600 px. |
+| **Your own computer + Cloudflare Quick Tunnel** (`deploy/tunnel/`) | **Works, with nothing turned off.** No account or card. The catch: the URL is random, it changes whenever the tunnel restarts, and it works only while the computer is on. |
+
+Why Vercel Hobby can't run this app:
+* **Memory and time:** functions get 2 GB and 1 vCPU, a 300 s limit and a 4.5 MB request body cap
+  ([limits](https://vercel.com/docs/functions/limitations), [Hobby plan](https://vercel.com/docs/plans/hobby)).
+* **Uploads:** the app accepts files up to 25 MB, far above the 4.5 MB cap.
+* **No persistent disk:** SQLite, the FTS5 index and the stored originals have nowhere to live. Moving to
+  Postgres and object storage means rewriting every query and the search index.
+* **No always-on process:** the leased job queue, the reaper and retry backoff need one. Hobby cron runs at
+  most once a day ([cron limits](https://vercel.com/docs/cron-jobs/usage-and-pricing)).
+* **No system packages:** Tesseract can't be installed with apt.
+* **Rate limiting:** the login limiter is kept in each process's memory, which instances don't share.
+* **A hybrid doesn't help:** putting only the static frontend on Vercel still leaves the backend needing
+  a host.
+
+Rewriting all of that before the deadline would put tested features at risk, so it wasn't attempted.
+
+**Conclusion:** no card-free host found offers a stable URL, about 1.2 GB of RAM, an always-on worker and
+a persistent disk together. The stable, laptop-free, full-function option is §3 (Oracle Always Free),
+which needs a card for identity verification only; Oracle says Always Free resources are not charged.
+Without a card, use the tunnel below for the review window.
+
+### Run on your own computer with a public HTTPS link (Cloudflare Quick Tunnel)
+
+You need Docker Desktop (Windows or macOS) or Docker Engine (Linux), and about 3 GB of free memory for
+Docker.
+
+1. Download the repository and open a terminal in `deploy/tunnel`:
+
+   ```bash
+   git clone https://github.com/Al0kMishra/practice-desk.git && cd practice-desk/deploy/tunnel
+   ```
+
+2. Create `.env` from the template and set `DEMO_PASSWORD` to a long random value. Anyone with the link
+   can reach the sign-in page.
+
+   ```bash
+   cp .env.example .env
+   ```
+
+3. Build and start. The first build takes about 5–10 minutes.
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+4. Print the public address:
+
+   ```bash
+   docker compose logs tunnel | grep -o 'https://[a-z0-9-]*\.trycloudflare\.com'
+   ```
+
+   Open it, then check `/api/health` and sign in as `asha@northstar.demo`. On this computer the app is
+   also at http://localhost:7860.
+
+5. To stop it, run `docker compose down`. Your data stays in the Docker volume. Running `up -d` again
+   brings it back, but with a **new** URL.
+
+Limits of this option:
+* **Stability:** Cloudflare describes Quick Tunnels as being for testing and development, with no uptime
+  guarantee, a 200-concurrent-request cap and a URL that changes on every restart
+  ([Cloudflare docs](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/)).
+* **Uptime:** keep the computer awake (no sleep) while reviewers use the link.
+* **Upload size:** Cloudflare caps a request at 100 MB, so the web UI now splits uploads into requests of
+  at most 90 MB each.
+
+Security is the same as the Oracle setup:
+* The app port is bound to `127.0.0.1` only.
+* `X-Forwarded-For` is trusted only from the cloudflared container's fixed address. Cloudflare appends
+  the real client address and the app takes the right-most untrusted one, so spoofed values are ignored.
+* Cookies stay `Secure`.
+* The password lives only in the git-ignored `.env`.
+
+Tested in the build environment: the app side of `deploy/tunnel/docker-compose.yml` ran with the real
+image and came up healthy. A test client at cloudflared's address showed per-client rate limiting with
+spoofed prefixes ignored, and an untrusted peer's header was ignored. cloudflared itself was **not** run
+here, because opening a public tunnel from the build sandbox was not permitted. The tunnel and its URL
+are verified only when you run step 4.
+
 ## 4. Security of this deployment
 
 * **Only Caddy publishes ports** (80 and 443). The app container sits on a private Docker network and

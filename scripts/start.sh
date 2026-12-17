@@ -12,8 +12,9 @@ export EMBEDDED_WORKER=0
 PORT="${PORT:-8000}"
 # Only these addresses may set X-Forwarded-For / X-Forwarded-Proto. Anything wider lets a client
 # spoof its IP and dodge the per-IP login rate limit. Set it to your reverse proxy's address
-# (the Oracle Cloud compose file sets the Caddy container's fixed IP).
-FORWARDED_ALLOW_IPS="${FORWARDED_ALLOW_IPS:-127.0.0.1}"
+# (the Oracle Cloud compose file sets the Caddy container's fixed IP). Set it to an empty value to trust
+# no proxy at all, for example behind a forwarder whose header handling is unknown (Codespaces).
+FORWARDED_ALLOW_IPS="${FORWARDED_ALLOW_IPS-127.0.0.1}"
 
 python -m app.jobs.worker &
 WORKER_PID=$!

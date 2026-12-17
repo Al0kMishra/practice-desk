@@ -127,7 +127,8 @@ scripts/            start.sh (worker + server), run_eval.py, extract_file.py, pd
 fixtures/           the supplied fictional demo fixtures (used by the seed and tests)
 HLD/  LLD/          design documents and rendered diagrams
 docs/               evaluation, implementation notes, demo guide, deployment, readiness, interview prep
-deploy/oracle/      free deployment: docker-compose (app + Caddy HTTPS), VM setup script, .env template
+deploy/oracle/      free VM deployment: docker-compose (app + Caddy HTTPS), VM setup script, .env template
+deploy/tunnel/      no-card option: app + Cloudflare Quick Tunnel on your own computer
 ```
 
 ## Tools, libraries and APIs used (disclosure)
