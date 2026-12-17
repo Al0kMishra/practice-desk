@@ -103,6 +103,24 @@ If you see **"Out of capacity for shape VM.Standard.A1.Flex"**, Arm capacity in 
 temporarily exhausted. Retry later, or try another availability domain in the same panel. As a last
 resort, use **VM.Standard.E2.1.Micro** (AMD, 1 GB, also Always Free) with the 1 GB settings in step 6.
 
+**Automatic retry.** Instead of clicking **Create** by hand, open **Cloud Shell** (the `>_` icon in
+the console's top bar) and run the commands below. The script reuses or creates a public subnet, retries
+the launch every 3 minutes, and stops as soon as one instance exists. It prints the public IP. Run the
+clone first:
+
+```bash
+git clone https://github.com/Al0kMishra/practice-desk.git && cd practice-desk
+```
+
+Then start the retry loop with your SSH public key:
+
+```bash
+bash deploy/oracle/launch-retry.sh "ssh-ed25519 AAAA... practice-desk"
+```
+
+Keep the Cloud Shell tab open while it runs. This script was checked against a simulated `oci` command
+only, not against a real Oracle account.
+
 When the instance shows **Running**, copy its **Public IP address**.
 
 ### Step 4. Open ports 80 and 443 in the cloud firewall (your action)
