@@ -58,8 +58,8 @@ Requirement-by-requirement detail with evidence IDs: `docs/REQUIREMENTS_TRACEABI
 | `scripts/check_endpoints.py`: all 31 API operations, web pages, security responses | **50/50 passed, 31/31 operations** | Final code, fresh local server (2026-12-17) |
 | `scripts/run_eval.py` live checks E1–E4, R1–R3, P1–P5, C1–C2, Q1–Q2, S1–S2 | **18/18 passed** | Final code, fresh local server with seeded data |
 | The same checks through the deployment stack (Caddy HTTPS + app container from the real `Dockerfile`) | **18/18 passed** | 2026-12-16 build in the build environment; `docs/DEPLOYMENT.md` §7 |
-| The same checks against the **live site** https://practicedesk-assignment.duckdns.org | **18/18 passed** | 2026-12-17, run from the VM (commit `0436dab`) |
-| `scripts/check_endpoints.py` against the **live site** | **50/50 passed, 31/31 operations** | 2026-12-17, run from the VM (commit `783811f`) |
+| The same checks against the **live site** https://practicedesk-assignment.duckdns.org | **18/18 passed** | 2026-12-17, run from the VM (commit `bab7785`) |
+| `scripts/check_endpoints.py` against the **live site** | **50/50 passed, 31/31 operations** | 2026-12-17, run from the VM (commit `c5670cf`) |
 | Fixture regression (`scripts/extract_file.py` over all 15 fixtures) | Item counts and reconciliation unchanged by the last fix; parties correct | Final code |
 
 The corrupted fixture fails cleanly as `unreadable_pdf` at the extraction stage, after one attempt, by
