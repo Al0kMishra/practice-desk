@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 _TMP = tempfile.mkdtemp(prefix="pd-test-")
 os.environ.update({
     "DATA_DIR": _TMP, "SEED_DEMO": "0", "EMBEDDED_WORKER": "0", "RETRY_BASE_DELAY_S": "0", "DEMO_FAULTS": "1",
-    "COOKIE_SECURE": "0", "LLM_PROVIDER": "none", "JOB_LEASE_S": "300",
+    "COOKIE_SECURE": "0", "LLM_PROVIDER": "none", "JOB_LEASE_S": "300", "SIGNUP_PER_IP_PER_HOUR": "100000",
 })
 
 from fastapi.testclient import TestClient  # noqa: E402

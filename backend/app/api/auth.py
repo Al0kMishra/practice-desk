@@ -23,6 +23,7 @@ from ..security import SESSION_COOKIE, create_session, delete_session, hash_pass
 router = APIRouter(prefix="/api", tags=["auth"])
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,190}\.[A-Za-z]{2,}$")
 _failures: dict[str, list[float]] = defaultdict(list)
+_signups: dict[str, list[float]] = defaultdict(list)  # per client IP, last hour
 
 
 class SignupIn(BaseModel):
@@ -75,7 +76,12 @@ def _consume_invite(c, token: str, user_id: str, email: str) -> str:
 
 
 @router.post("/auth/signup")
-def signup(body: SignupIn, response: Response):
+def signup(body: SignupIn, request: Request, response: Response):
+    ip = request.client.host if request.client else "-"
+    now = time.time()
+    _signups[ip] = [x for x in _signups[ip] if now - x < 3600]
+    if len(_signups[ip]) >= get_settings().signup_per_ip_per_hour:
+        raise HTTPException(429, "Too many new accounts from this network. Try again later.")
     email = body.email.strip().lower()
     if not EMAIL_RE.match(email):
         raise HTTPException(400, "Enter a valid email address.")
@@ -94,6 +100,7 @@ def signup(body: SignupIn, response: Response):
             c.execute("INSERT INTO firms(id,name,created_by,created_at) VALUES (?,?,?,?)", (firm_id, fname, uid, t))
             c.execute("INSERT INTO memberships(firm_id,user_id,role,created_at) VALUES (?,?,?,?)", (firm_id, uid, "owner", t))
         db.audit(uid, firm_id, "auth.signup", uid, "ok")
+    _signups[ip].append(now)  # count only accounts actually created
     token, csrf = create_session(uid)
     _set_cookie(response, token)
     return {**me_payload(uid), "csrf_token": csrf}

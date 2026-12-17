@@ -336,6 +336,10 @@ are verified only when you run step 4.
 
 ## 4. Security of this deployment
 
+* **Open sign-up.** Anyone can create an account. Each new account gets its own private firm and sees no
+  other firm's data. To stop scripted abuse of the public site: at most 5 new accounts per client IP per
+  hour (`SIGNUP_PER_IP_PER_HOUR`), at most 25 client workspaces per firm (`MAX_WORKSPACES_PER_FIRM`),
+  and the existing 50-PDF, 25 MB-per-file and batch limits per workspace.
 * **Only Caddy publishes ports** (80 and 443). The app container sits on a private Docker network and
   can't be reached directly.
 * **HTTPS** uses an automatic Let's Encrypt certificate, and HTTP redirects to HTTPS. Caddy adds HSTS; the

@@ -190,7 +190,7 @@ number makes stale entries unreachable.
 
 **What did you verify, and what didn't you?**
 Verified:
-* pytest: 28 passed;
+* pytest: 30 passed;
 * live evaluation: 18/18, both locally and through the production deployment stack (Caddy HTTPS +
   container; persistence, header-spoofing and crash-restart also checked).
 

@@ -42,6 +42,9 @@ class Settings:
     embedded_worker: bool = field(default_factory=lambda: _bool("EMBEDDED_WORKER", False))
     demo_faults: bool = field(default_factory=lambda: _bool("DEMO_FAULTS", True))
     # Auth.
+    # Self-serve sign-up stays open; these only stop scripted abuse of a public deployment.
+    signup_per_ip_per_hour: int = field(default_factory=lambda: _int("SIGNUP_PER_IP_PER_HOUR", 5))
+    max_workspaces_per_firm: int = field(default_factory=lambda: _int("MAX_WORKSPACES_PER_FIRM", 25))
     session_ttl_s: int = field(default_factory=lambda: _int("SESSION_TTL_HOURS", 12) * 3600)
     cookie_secure: bool = field(default_factory=lambda: _bool("COOKIE_SECURE", False))
     # Query cache.

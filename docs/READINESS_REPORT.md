@@ -8,7 +8,7 @@ verified in this environment and what still needs the repository owner's account
 **The application is feature-complete against the brief and verified locally and in a container.**
 Results on the final code:
 
-* `pytest`: 28 passed;
+* `pytest`: 30 passed;
 * the live evaluation: 18/18 checks passed, run against a fresh server with `scripts/run_eval.py --pytest`
   (report: `docs/EVALUATION.md`);
 * the production deployment stack (`deploy/oracle/docker-compose.yml`: the image built from the real
@@ -54,7 +54,7 @@ Requirement-by-requirement detail with evidence IDs: `docs/REQUIREMENTS_TRACEABI
 
 | Suite | Result | When and where |
 |---|---|---|
-| `backend/tests` (pytest) | **28 passed**, about 9 s | Final code; Python 3.13; also earlier on 3.12 |
+| `backend/tests` (pytest) | **30 passed**, about 10 s | Final code; Python 3.13; also earlier on 3.12 |
 | `scripts/run_eval.py` live checks E1–E4, R1–R3, P1–P5, C1–C2, Q1–Q2, S1–S2 | **18/18 passed** | Final code, fresh local server with seeded data |
 | The same checks through the deployment stack (Caddy HTTPS + app container from the real `Dockerfile`) | **18/18 passed** | Final code; details in `docs/DEPLOYMENT.md` §7 |
 | Fixture regression (`scripts/extract_file.py` over all 15 fixtures) | Item counts and reconciliation unchanged by the last fix; parties correct | Final code |

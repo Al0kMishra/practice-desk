@@ -93,7 +93,7 @@ step-by-step reviewer walkthrough of all five required demonstrations.
 cd backend && python -m pytest -q
 ```
 
-28 tests, no server needed (~10 s). They use documents **generated at random** (`tests/docgen.py`:
+30 tests, no server needed (~10 s). They use documents **generated at random** (`tests/docgen.py`:
 unfamiliar vendors, items, amounts and layouts) plus a few fixtures, and cover isolation, dedupe,
 status transitions, permanent vs transient failures, partial-write retry idempotency, lease recovery,
 fair scheduling, extraction accuracy, clause retrieval, not-found, and cache hit/miss/invalidation.

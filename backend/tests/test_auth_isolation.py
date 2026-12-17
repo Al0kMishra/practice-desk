@@ -111,3 +111,50 @@ def test_untrusted_upload_handling(owner):
     ])
     assert [r["status"] for r in res] == ["rejected", "rejected", "rejected"]
     assert "/" not in res[0]["filename"] and "<" not in res[1]["filename"]
+
+
+def _with_env(monkeypatch, **env):
+    from app.config import reset_settings
+    for k, v in env.items():
+        monkeypatch.setenv(k, str(v))
+    reset_settings()
+
+
+def test_open_signup_is_rate_limited_per_client_ip(monkeypatch):
+    from app.api import auth
+    from app.config import reset_settings
+    _with_env(monkeypatch, SIGNUP_PER_IP_PER_HOUR=2)
+    auth._signups.clear()
+    try:
+        Api().signup(unique_email("burst"))
+        Api().signup(unique_email("burst"))
+        third = Api().c.post("/api/auth/signup", json={"name": "X", "email": unique_email("burst"),
+                                                        "password": "correct-horse-battery"})
+        assert third.status_code == 429
+        # Failed attempts (e.g. a duplicate email) do not use up the allowance.
+        auth._signups.clear()
+        email = unique_email("dup")
+        Api().signup(email)
+        dup = Api().c.post("/api/auth/signup", json={"name": "X", "email": email, "password": "correct-horse-battery"})
+        assert dup.status_code == 409
+        Api().signup(unique_email("after-dup"))
+    finally:
+        monkeypatch.undo()
+        reset_settings()
+        auth._signups.clear()
+
+
+def test_new_firm_can_work_but_workspace_count_is_capped(owner, monkeypatch):
+    from app.config import reset_settings
+    _with_env(monkeypatch, MAX_WORKSPACES_PER_FIRM=2)
+    try:
+        ws = owner.new_workspace("First Client")
+        owner.new_workspace("Second Client")
+        r = owner.post(f"/api/firms/{owner.firm_id}/workspaces", {"name": "Third Client"})
+        assert r.status_code == 409 and "maximum" in r.json()["detail"]
+        # The new self-serve firm can do real work in its own workspace.
+        doc = _ready_doc(owner, ws, seed=202)
+        assert owner.get(f"/api/documents/{doc}").json()["status"] == "ready"
+    finally:
+        monkeypatch.undo()
+        reset_settings()

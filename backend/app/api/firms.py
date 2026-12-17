@@ -67,6 +67,9 @@ def list_workspaces(firm_id: str, user: CurrentUser = Depends(current_user)):
 @router.post("/{firm_id}/workspaces")
 def create_workspace(firm_id: str, body: WorkspaceIn, user: CurrentUser = Depends(current_user)):
     require_firm(user, firm_id, manage=True)
+    limit = get_settings().max_workspaces_per_firm
+    if db.q1("SELECT COUNT(*) AS n FROM workspaces WHERE firm_id=?", (firm_id,))["n"] >= limit:
+        raise HTTPException(409, f"This firm already has the maximum of {limit} client workspaces.")
     wid = db.new_id("ws")
     try:
         db.conn().execute("INSERT INTO workspaces(id,firm_id,name,created_at) VALUES (?,?,?,?)", (wid, firm_id, body.name.strip(), db.now()))
